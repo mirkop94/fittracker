@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#c8f55a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitTrack">
+  <meta name="description" content="24-week fat loss and strength program tracker">
+
+  <title>FitTrack Pro</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- ─── Onboarding Modal ──────────────────────────────────── -->
+<div id="onboarding-modal" style="display:none;">
+  <div class="onboarding-inner">
+    <div class="onboarding-logo">FitTrack</div>
+    <div class="onboarding-sub">
+      24-week fat loss & strength program<br>
+      90kg → ~77kg · 20% → 13–14% body fat
+    </div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="ob-name" placeholder="e.g. James" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label>Program Start Date</label>
+      <input type="date" id="ob-start-date">
+    </div>
+    <div class="form-group">
+      <label>Starting Weight (kg)</label>
+      <input type="number" id="ob-start-weight" value="90" step="0.5" inputmode="decimal">
+    </div>
+    <button class="btn-primary" id="ob-start-btn">START MY PROGRAM →</button>
+  </div>
+</div>
+
+<!-- ─── Workout Detail Modal ─────────────────────────────── -->
+<div class="modal-overlay" id="workout-detail-modal">
+  <div class="modal-sheet">
+    <div id="workout-detail-content"></div>
+  </div>
+</div>
+
+<!-- ─── Main App ──────────────────────────────────────────── -->
+<div id="app">
+
+  <!-- Header -->
+  <header id="app-header">
+    <div class="header-logo">FitTrack</div>
+    <div id="header-info"></div>
+  </header>
+
+  <!-- Content -->
+  <main id="main-content">
+
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <p class="muted-center">Loading…</p>
+    </div>
+
+    <!-- Workouts Tab -->
+    <div id="tab-workouts" class="tab-panel">
+      <p class="muted-center">Loading…</p>
+    </div>
+
+    <!-- Nutrition Tab -->
+    <div id="tab-nutrition" class="tab-panel">
+      <p class="muted-center">Loading…</p>
+    </div>
+
+    <!-- Metrics Tab -->
+    <div id="tab-metrics" class="tab-panel">
+      <p class="muted-center">Loading…</p>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="tab-settings" class="tab-panel">
+      <p class="muted-center">Loading…</p>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard">
+      <span class="nav-icon">⊞</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-tab="workouts">
+      <span class="nav-icon">💪</span>
+      <span>Workouts</span>
+    </button>
+    <button class="nav-btn" data-tab="nutrition">
+      <span class="nav-icon">🥗</span>
+      <span>Nutrition</span>
+    </button>
+    <button class="nav-btn" data-tab="metrics">
+      <span class="nav-icon">📊</span>
+      <span>Metrics</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <span class="nav-icon">⚙</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+</div><!-- /#app -->
+
+<!-- Scripts -->
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+
+<script>
+// Onboarding form handling
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  const obDate = document.getElementById('ob-start-date');
+  if (obDate) obDate.value = today;
+
+  document.getElementById('ob-start-btn')?.addEventListener('click', () => {
+    const name = document.getElementById('ob-name').value.trim() || 'Athlete';
+    const startDate = document.getElementById('ob-start-date').value || today;
+    const startWeight = parseFloat(document.getElementById('ob-start-weight').value) || 90;
+
+    const data = DB.get();
+    data.userProfile.name = name;
+    data.userProfile.startDate = startDate;
+    data.userProfile.startWeight = startWeight;
+    DB.commit();
+
+    UI.hideOnboarding();
+    UI.renderAll();
+  });
+
+  // Close workout detail modal on overlay click
+  document.getElementById('workout-detail-modal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) UI.closeWorkoutDetail();
+  });
+});
+</script>
+
+</body>
+</html>
